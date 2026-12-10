@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Business Performance</title>
+<link rel="icon" href="logo.png">
+<style>
+:root{
+  --bg:#eef2fb; --card:#ffffff; --ink:#141a2e; --ink2:#4b5470; --muted:#7a839e; --line:#dde3f2; --soft:#f5f7fd;
+  --brand:#3E55A2; --brand2:#2c3f80; --head:#e4e9f8; --headink:#1f2c5c;
+  --s1:#2a78d6; --s2:#eb6834; --neg:#e34948; --pos:#2a78d6;
+  --tthis:#2f4590; --tlast:#1E7B34; --tdiff:#8a6500; --badbg:#f6c3c6; --badink:#7a0d12; --upink:#1E7B34; --downink:#C00000; --warnbg:#fff3c4; --warnink:#5c4600;
+  --shadow:0 1px 3px rgba(30,45,95,.10);
+}
+:root[data-theme="dark"]{
+  --bg:#0f1220; --card:#181c2e; --ink:#eef1fa; --ink2:#b9c0d8; --muted:#8a92ad; --line:#2a3050; --soft:#1e2339;
+  --brand:#33458a; --brand2:#1f2b5c; --head:#252d4d; --headink:#dfe5ff;
+  --s1:#3987e5; --s2:#d95926; --neg:#e66767; --pos:#3987e5;
+  --tthis:#a9c1ff; --tlast:#7fd695; --tdiff:#e6c36a; --badbg:#5e2a33; --badink:#ffd7da; --upink:#5fd07c; --downink:#ff7b7b; --warnbg:#4a3d0c; --warnink:#ffe9a0;
+  --shadow:0 1px 3px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:5px 10px}
+button:hover{border-color:var(--s1)}
+.wrap{max-width:1500px;margin:0 auto;padding:12px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:linear-gradient(100deg,var(--brand),var(--brand2));color:#fff;border-radius:14px;padding:12px 18px}
+.title{display:flex;align-items:center;gap:12px}
+.title img{height:54px;border-radius:8px;background:#fff;padding:3px}
+h1{margin:0;font-size:24px}
+.sub{opacity:.85;font-size:12px}
+.tabs{display:flex;gap:6px;margin-top:6px}
+.tabs button{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff;font-weight:600}
+.tabs button.on{background:#fff;color:#1f2c5c}
+.cards{display:flex;gap:8px;flex-wrap:wrap}
+.hc{background:var(--card);color:var(--ink);border-radius:10px;padding:8px 16px;min-width:150px;text-align:center}
+.hc .l{font-size:12px;color:var(--ink2);font-weight:600}
+.hc .v{font-size:23px;font-weight:700}
+.hc .g{font-size:15px;font-weight:700}
+.up{color:var(--upink)} .down{color:var(--downink)} .flat{color:var(--muted)}
+.themebtn{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.banner{background:var(--warnbg);color:var(--warnink);border-radius:9px;padding:8px 14px;margin-top:10px;font-weight:600}
+.notes{margin-top:8px;color:var(--ink2);font-size:12px}
+.notes summary{cursor:pointer}
+.filters{position:sticky;top:0;z-index:30;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;padding:10px 0;align-items:flex-end}
+.f{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 8px;box-shadow:var(--shadow)}
+.f label{font-size:11px;font-weight:700;color:var(--ink2);text-align:center}
+.f select,.f input[type=text]{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:3px 6px;min-width:112px;max-width:200px}
+.f .row{display:flex;gap:4px;align-items:center}
+.f.date select{min-width:96px}
+.ms{position:relative}
+.ms>button{min-width:120px;text-align:left;background:var(--soft);padding:3px 8px}
+.pop{position:absolute;top:calc(100% + 4px);right:0;width:340px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:8px;z-index:50;display:none}
+.pop.open{display:block}
+.pop input[type=text]{width:100%;max-width:none}
+.pop .list{max-height:280px;overflow:auto;margin-top:6px}
+.pop .list label{display:flex;gap:7px;text-align:left;font-weight:400;font-size:12px;color:var(--ink);padding:2px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin:4px 0 12px}
+.kpi{background:var(--card);border-radius:12px;padding:10px 13px;box-shadow:var(--shadow);border-left:4px solid var(--s1)}
+.kpi.bad{border-left-color:var(--neg)}
+.kpi .l{font-size:12px;color:var(--ink2);font-weight:600}
+.kpi .v{font-size:21px;font-weight:700}
+.kpi .s{font-size:12px;color:var(--muted)}
+.panel{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:12px 14px;margin-bottom:12px}
+.panel h2{margin:0;font-size:15px}
+.ph{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ph .tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg button{border-radius:0;margin-left:-1px;padding:3px 9px;font-size:12px}
+.seg button:first-child{border-radius:7px 0 0 7px}.seg button:last-child{border-radius:0 7px 7px 0}
+.seg button.on,.chips button.on{background:var(--s1);border-color:var(--s1);color:#fff}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 10px;align-items:center}
+.chips span{font-weight:700;color:var(--ink2)}
+.chips button{border-radius:20px;padding:2px 11px;font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:950px){.grid2{grid-template-columns:1fr}}
+.grid2>.panel{min-width:0}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink2)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+svg{display:block;width:100%;overflow:visible}
+svg text{fill:var(--muted);font-size:11px}
+svg text.lab{fill:var(--ink)}
+.gridl{stroke:var(--line);stroke-width:1}
+.zero{stroke:var(--muted);stroke-width:1}
+.tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);padding:7px 10px;font-size:12px;z-index:100;display:none;white-space:nowrap}
+.tip b{display:block;margin-bottom:2px}
+.tblwrap{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px}
+th,td{padding:4px 8px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+thead th{position:sticky;background:var(--head);color:var(--headink);z-index:2;cursor:pointer;user-select:none}
+thead tr.g th{top:0;text-align:center;cursor:default;height:25px}
+thead tr.c th{top:25px}
+td.t,th.t{text-align:left}
+td.fz,th.fz{position:sticky;z-index:1;background:var(--card)}
+thead th.fz{z-index:3;background:var(--head)}
+tbody tr:nth-child(even) td{background:var(--soft)}
+tbody tr:hover td{background:var(--head)}
+tbody td.ct{color:var(--tthis)}tbody td.co{color:var(--tlast)}tbody td.cd{color:var(--tdiff)}
+tbody td.neg,tfoot td.neg{background:var(--badbg)!important;color:var(--badink);font-weight:600}
+tfoot td{position:sticky;bottom:0;background:var(--head);color:var(--headink);font-weight:700;z-index:2}
+tfoot td.fz{z-index:3;background:var(--head)}
+td .code{font-weight:700;display:block}
+td .name{display:block;color:var(--ink2);font-size:11px;max-width:230px;overflow:hidden;text-overflow:ellipsis}
+.gs{border-left:2px solid var(--muted)}
+.more{margin-top:7px;display:flex;gap:8px;align-items:center;color:var(--muted)}
+.loading{position:fixed;right:14px;bottom:14px;background:var(--brand);color:#fff;padding:8px 14px;border-radius:20px;display:none;z-index:120;font-weight:600}
+.err{background:var(--badbg);color:var(--badink);padding:14px;border-radius:10px;margin-top:12px;font-weight:600}
+.stat{color:var(--ink2);font-size:12px;margin:2px 0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <img id="logo" src="logo.png" alt="" onerror="this.remove()">
+      <div>
+        <h1>Business Performance</h1>
+        <div class="sub" id="sub">Loading…</div>
+        <div class="tabs">
+          <button data-page="ly" class="on">vs Last Year (SPLY)</button>
+          <button data-page="lm">vs Last Month (SPLM)</button>
+          <button class="themebtn" id="theme">Light / Dark</button>
+          <button class="themebtn" id="allmonths" hidden>All months</button>
+        </div>
+      </div>
+    </div>
+    <div class="cards" id="headcards"></div>
+  </header>
+  <div class="banner" id="demo" style="display:none">DEMO DATA - every number on this page is invented. Run update_dashboard.bat to load your real data.</div>
+  <div class="notes" id="notes"></div>
+  <div id="error"></div>
+
+  <div class="filters">
+    <div class="f date"><label>THIS YEAR SALE DATE</label><div class="row"><select id="from" aria-label="From date"></select>–<select id="to" aria-label="To date"></select></div></div>
+    <div class="f"><label>Head</label><select id="fhead"></select></div>
+    <div class="f"><label>Category Division</label><select id="fdiv"></select></div>
+    <div class="f"><label>Category 3</label><input type="text" id="fcat" list="catlist" placeholder="All (type to search)"><datalist id="catlist"></datalist></div>
+    <div class="f"><label>Outlet Code</label><div class="ms"><button id="outbtn">All</button>
+      <div class="pop" id="outpop"><input type="text" id="outsearch" placeholder="Search code or name (D013, D026 …)">
+        <div class="row" style="margin-top:6px"><button id="outall">Select shown</button><button id="outclear">Clear</button><button id="outdone">Done</button></div>
+        <div class="list" id="outlist"></div></div></div></div>
+    <div class="f"><label>Own/Franchise</label><select id="fown"></select></div>
+    <div class="f"><label>Same/New Store</label><select id="fnew"></select></div>
+    <button id="reset">Reset filters</button>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="panel"><div class="ph"><h2>Daily NSI Comparison</h2><div class="legend" id="leg1"></div></div><div id="chDaily"></div></div>
+
+  <div class="grid2">
+    <div class="panel"><div class="ph"><h2>Daily gap: shortfall days stand out in red</h2><div class="tools seg" id="gapSeg"></div></div><div class="stat" id="gapStat"></div><div id="chGap"></div></div>
+    <div class="panel"><div class="ph"><h2>Why did it change?</h2></div><div class="stat">Net sales change split into footfall and basket size</div><div id="chDrv1"></div><div class="stat" style="margin-top:14px">Adj GPV change split into sales volume, GP% and value adjustment</div><div id="chDrv2"></div></div>
+  </div>
+
+  <div class="panel"><div class="ph"><h2>Biggest shortfalls</h2><div class="tools"><div class="seg" id="sfDim"></div><div class="seg" id="sfMet"></div></div></div><div class="stat" id="sfStat"></div><div id="chShort"></div></div>
+
+  <div class="chips" id="chips"><span>Table columns:</span></div>
+  <div id="tables"></div>
+  <div class="notes" id="foot"></div>
+</div>
+<div class="tip" id="tip"></div>
+<div class="loading" id="loading">Loading data…</div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e[k] = v; else e.setAttribute(k, v); } for (const c of kids) if (c != null) e.append(c); return e; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------------- measures (same rules as measures.py) ---------------- */
+const nz = x => (x === null || x === undefined || !isFinite(x)) ? null : x;
+const sub = (a, b) => (a === null && b === null) ? null : (a || 0) - (b || 0);
+const add = (a, b) => (a === null && b === null) ? null : (a || 0) + (b || 0);
+const mul = (a, b) => (a === null || b === null) ? null : a * b;
+const div = (a, b) => (a === null || b === null || b === 0) ? null : a / b;
+const growth = (c, p) => div(sub(c, p), p);
+/* r = [sale, footfall, sapProfit, sapNsi, valueAdj] */
+function periodMeasures(r) {
+  const sale = nz(r[0]), ff = nz(r[1]) === 0 ? null : nz(r[1]), p = nz(r[2]), n = nz(r[3]), va = nz(r[4]);
+  const gp = div(p, n), gpv = mul(gp, sale), adj = add(gpv, va);
+  return {sale, ff, bs: div(sale, ff), gp, gpv, va, adj, adjgp: div(adj, sale)};
+}
+function compare(t, o) { const out = {}; for (const k of ['sale','ff','bs','gp','gpv','va','adj']) { out[k+'_diff'] = sub(t[k], o[k]); out[k+'_gr'] = growth(t[k], o[k]); } out.adjgp_diff = sub(t.adjgp, o.adjgp); return out; }
+
+/* ---------------- formatting ---------------- */
+const nf0 = new Intl.NumberFormat('en-US', {maximumFractionDigits: 0});
+const nf2 = new Intl.NumberFormat('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const num = v => v === null ? '' : nf0.format(Math.round(v) === 0 ? 0 : v);
+const dec2 = v => v === null ? '' : nf2.format(v);
+const pct = (v, d) => { if (v === null) return ''; let s = (v * 100).toFixed(d); if (Number(s) === 0) s = (0).toFixed(d); return s + '%'; };
+function short(v) { if (v === null) return '–'; const a = Math.abs(v); if (a >= 1e7) return (v/1e7).toFixed(2) + ' Cr'; if (a >= 1e5) return (v/1e5).toFixed(2) + ' Lac'; if (a >= 1e3) return (v/1e3).toFixed(1) + 'K'; return nf0.format(v); }
+const cls = v => v === null ? 'flat' : v < 0 ? 'down' : 'up';
+const signed = (v, f) => v === null ? '–' : (v > 0 ? '+' : '') + f(v);
+
+/* ---------------- state & data ---------------- */
+const S = {page:'ly', from:0, to:0, div:-1, head:-1, cat:-1, outlets:new Set(), own:'', neu:'', hidden:new Set(), gapMet:'sale', sfDim:'outlet', sfMet:'sale'};
+let M = null, SUM = null, CATSUM = null;
+const keyCache = new Map(), outCache = new Map(), outCatCache = new Map();
+let pending = 0;
+async function getJSON(path, bust) {
+  pending++; $('#loading').style.display = 'block';
+  try {
+    const r = await fetch(path + '?v=' + bust);
+    if (!r.ok) throw new Error(path + ' → ' + r.status);
+    const buf = await r.arrayBuffer(), u = new Uint8Array(buf);
+    if (u[0] === 0x1f && u[1] === 0x8b) return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+    return JSON.parse(new TextDecoder().decode(u));
+  } finally { if (--pending === 0) $('#loading').style.display = 'none'; }
+}
+function indexByKey(t) { const m = new Map(); for (let i = 0; i < t.k.length; i++) { let a = m.get(t.k[i]); if (!a) m.set(t.k[i], a = []); a.push(i); } return m; }
+function cached(map, id, path) { if (!map.has(id)) { const p = getJSON(path, M.stamp); map.set(id, p); p.catch(() => map.delete(id)); } return map.get(id); }
+const keyFile = k => cached(keyCache, k, 'data/k/' + k + '.json.gz');
+const outFile = o => cached(outCache, o, 'data/o/' + o + '.json.gz').then(t => (t.idx || (t.idx = indexByKey(t)), t));
+const outCatFile = o => cached(outCatCache, o, 'data/oc/' + o + '.json.gz').then(t => (t.idx || (t.idx = indexByKey(t)), t));
+const catSummary = () => CATSUM || (CATSUM = getJSON('data/summary_cat.json.gz', M.stamp).then(t => (t.idx = indexByKey(t), t)).catch(e => { CATSUM = null; throw e; }));
+
+/* ---------------- selection ---------------- */
+function kid(d = S.div, h = S.head, crp = -1, c = S.cat) { const k = M.labels[`0,${d},${h},${crp},${c}`]; return k === undefined ? null : k; }
+const ownCol = () => S.page === 'ly' ? 4 : 6;
+function outletOk(o) { const r = M.outlets[o]; if (S.outlets.size && !S.outlets.has(o)) return false; const c = ownCol(); return (!S.own || r[c] === S.own) && (!S.neu || r[c+1] === S.neu); }
+function groupOk(g) { const r = M.groups[g], c = S.page === 'ly' ? 0 : 2; return (!S.own || r[c] === S.own) && (!S.neu || r[c+1] === S.neu); }
+const blankRec = () => [[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]];
+const COLS = ['s','f','p','n','v'];
+function addRow(rec, t, i) { const a = rec[t.per[i]]; for (let j = 0; j < 5; j++) { const v = t[COLS[j]][i]; if (v !== null) a[j] = (a[j] || 0) + v; } }
+function group(map, key) { let r = map.get(key); if (!r) map.set(key, r = blankRec()); return r; }
+
+/* Returns Map(groupKey -> record) for one filter key. by = 'total' | 'day' | 'outlet' */
+async function query(k, by) {
+  const out = new Map(); if (k === null) return out;
+  const inDays = d => d >= S.from && d <= S.to;
+  const core = k < M.ncore;
+  if (by !== 'outlet' && core && !S.outlets.size) {                 // fast path: pre-summed
+    for (const i of (SUM.idx.get(k) || [])) if (inDays(SUM.d[i]) && groupOk(SUM.gr[i])) addRow(group(out, by === 'day' ? SUM.d[i] : 0), SUM, i);
+    return out;
+  }
+  if (by !== 'outlet' && core && S.outlets.size && S.outlets.size <= 40) {   // a few outlets: per-outlet files
+    const list = [...S.outlets].filter(outletOk).filter(o => M.hasData.has(o));
+    const files = await Promise.all(list.map(outFile));
+    for (const t of files) for (const i of (t.idx.get(k) || [])) if (inDays(t.d[i])) addRow(group(out, by === 'day' ? t.d[i] : 0), t, i);
+    return out;
+  }
+  const t = await keyFile(k);
+  for (let i = 0; i < t.per.length; i++) {
+    const d = t.d[i], o = t.o[i];
+    if (!inDays(d) || !outletOk(o)) continue;
+    addRow(group(out, by === 'day' ? d : by === 'outlet' ? o : 0), t, i);
+  }
+  return out;
+}
+const total = async k => (await query(k, 'total')).get(0) || blankRec();
+const OTHER = () => S.page === 'ly' ? 1 : 2;
+function calc(rec) { const t = periodMeasures(rec[0]), o = periodMeasures(rec[OTHER()]); return {t, o, c: compare(t, o)}; }
+const hasAny = rec => [0, OTHER()].some(p => rec[p].some(v => v !== null));
+
+/* ---------------- members of a breakdown under the current filters ---------------- */
+function members(cols) {                       // cols: indices into tuple [div, head, crp, cat3]
+  const seen = new Map();
+  for (const t of M.tuples) {
+    if ((S.div >= 0 && t[0] !== S.div) || (S.head >= 0 && t[1] !== S.head) || (S.cat >= 0 && t[3] !== S.cat)) continue;
+    const key = cols.map(i => t[i]);
+    seen.set(key.join('|'), key);
+  }
+  return [...seen.values()];
+}
+const label = (dim, i) => M.values[dim][i] || '(Blank)';
+
+/* Category 3 rows under the current filters: [{name, m}] */
+async function categoryRows() {
+  const list = members([3]).map(([c]) => ({c, k: kid(S.div, S.head, -1, c)})).filter(x => x.k !== null);
+  const make = (c, rec) => hasAny(rec) ? {name: label('cat3', c), m: calc(rec)} : null;
+  const inDays = d => d >= S.from && d <= S.to;
+  if (!S.outlets.size) {                       // pre-summed by day and outlet group
+    const cs = await catSummary();
+    return list.map(({c, k}) => { const t = k < M.ncore ? SUM : cs, rec = blankRec(); for (const i of (t.idx.get(k) || [])) if (inDays(t.d[i]) && groupOk(t.gr[i])) addRow(rec, t, i); return make(c, rec); }).filter(Boolean);
+  }
+  const outs = [...S.outlets].filter(outletOk).filter(o => M.hasData.has(o));
+  const plain = x => x.k >= M.ncore && x.k === kid(-1, -1, -1, x.c);   // stored in the per-outlet category files
+  const recs = new Map(), need = new Map(list.filter(plain).map(x => [x.k, x.c]));
+  if (need.size) for (const t of await Promise.all(outs.map(outCatFile))) for (const [k, c] of need) for (const i of (t.idx.get(k) || [])) if (inDays(t.d[i])) addRow(group(recs, c), t, i);
+  const rest = await Promise.all(list.filter(x => !plain(x)).map(async x => make(x.c, await total(x.k))));
+  return [...need.values()].map(c => make(c, recs.get(c) || blankRec())).concat(rest).filter(Boolean);
+}
+
+/* ---------------- table definitions ---------------- */
+const GROUPS = [
+  ['sale','Sales (NSI)', num, num, 0], ['ff','Footfall', num, num, 0], ['bs','Basket Size', num, dec2, 1], ['gpv','GPV', num, num, 0],
+  ['gp','GP%', v => pct(v,1), v => pct(v,1), null], ['va','Value Adjust', num, num, 0], ['adj','Adj GPV', num, num, 0], ['adjgp','Adj GP%', v => pct(v,1), v => pct(v,1), null]];
+function measureCols() {
+  const other = S.page === 'ly' ? 'Last' : 'LM', cols = [];
+  for (const [k, name, fmt, dfmt, grd] of GROUPS) {
+    if (S.hidden.has(k)) continue;
+    cols.push({g:name, h:'This', k:k+'_t', get:r => r.m.t[k], fmt, tone:'ct', gs:true});
+    cols.push({g:name, h:other, k:k+'_o', get:r => r.m.o[k], fmt, tone:'co'});
+    cols.push({g:name, h:'Diff', k:k+'_d', get:r => r.m.c[k+'_diff'], fmt:dfmt, tone:'cd', bad:true});
+    if (grd !== null) cols.push({g:name, h:'Growth %', k:k+'_g', get:r => r.m.c[k+'_gr'], fmt:v => pct(v, grd), tone:'cd', bad:true});
+  }
+  return cols;
+}
+const tableState = {};
+function buildTable(def) {
+  const st = tableState[def.id] || (tableState[def.id] = {sort:null, dir:-1, limit:def.limit || 1e9});
+  st.def = def;          // kept so the automatic tests can read the rows
+  const dims = def.dims, cols = measureCols(), all = [...dims, ...cols];
+  let rows = def.rows.slice();
+  if (st.sort !== null) {
+    const c = all.find(c => c.k === st.sort);
+    if (c) rows.sort((a, b) => { const x = c.get(a), y = c.get(b); if (x === y) return 0; if (x === null) return 1; if (y === null) return -1; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * st.dir; });
+  }
+  const panel = $('#' + def.id);
+  panel.innerHTML = '';
+  panel.append(el('div', {class:'ph'}, el('h2', {}, def.title), el('div', {class:'tools'}, el('button', {onclick:() => csv(def, rows)}, 'Download CSV'))));
+  const th = [`<tr class="g">${dims.map((d, i) => `<th class="t${d.fz ? ' fz' : ''}" data-fz="${d.fz ? i : ''}"></th>`).join('')}`];
+  let i = 0; while (i < cols.length) { let j = i; while (j < cols.length && cols[j].g === cols[i].g) j++; th.push(`<th class="gs" colspan="${j - i}">${esc(cols[i].g)}</th>`); i = j; }
+  th.push('</tr><tr class="c">');
+  all.forEach((c, n) => th.push(`<th class="${n < dims.length ? 't' : ''}${c.fz ? ' fz' : ''}${c.gs ? ' gs' : ''}" data-k="${c.k}" data-fz="${c.fz ? n : ''}">${esc(c.h)}${st.sort === c.k ? (st.dir < 0 ? ' ▼' : ' ▲') : ''}</th>`));
+  th.push('</tr>');
+  const cell = (c, r, n, isTotal) => {
+    if (n < dims.length) return `<td class="t${c.fz ? ' fz' : ''}" data-fz="${c.fz ? n : ''}">${isTotal ? (n === 0 ? 'Total' : '') : (c.html ? c.html(r) : esc(c.get(r)))}</td>`;
+    const v = c.get(r);
+    return `<td class="${c.tone}${c.gs ? ' gs' : ''}${c.bad && v !== null && v < 0 ? ' neg' : ''}">${c.fmt(v)}</td>`;
+  };
+  const body = rows.slice(0, st.limit).map(r => '<tr>' + all.map((c, n) => cell(c, r, n)).join('') + '</tr>').join('');
+  const foot = def.total ? '<tr>' + all.map((c, n) => cell(c, def.total, n, true)).join('') + '</tr>' : '';
+  const wrap = el('div', {class:'tblwrap'});
+  wrap.innerHTML = `<table><thead>${th.join('')}</thead><tbody>${body || `<tr><td class="t" colspan="${all.length}">No data for these filters</td></tr>`}</tbody><tfoot>${foot}</tfoot></table>`;
+  wrap.querySelector('thead').onclick = e => { const h = e.target.closest('th[data-k]'); if (!h) return; const k = h.dataset.k; if (st.sort === k) st.dir = -st.dir; else { st.sort = k; st.dir = -1; } const sc = wrap.scrollLeft; buildTable(def); $('#' + def.id + ' .tblwrap').scrollLeft = sc; };
+  panel.append(wrap);
+  // frozen columns: place each one after the previous
+  const offsets = []; let x = 0;
+  wrap.querySelectorAll('thead tr.c th.fz').forEach(h => { offsets[h.dataset.fz] = x; x += h.offsetWidth; });
+  wrap.querySelectorAll('.fz').forEach(c => c.style.left = (offsets[c.dataset.fz] || 0) + 'px');
+  if (rows.length > st.limit) panel.append(el('div', {class:'more'}, `Showing ${st.limit} of ${rows.length} rows.`, el('button', {onclick:() => { st.limit = 1e9; buildTable(def); }}, 'Show all')));
+}
+function csv(def, rows) {
+  const cols = measureCols();
+  const dims = def.csvDims || def.dims;
+  const q = v => { v = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const lines = [[...dims.map(d => d.h), ...cols.map(c => c.g + ' ' + c.h)].map(q).join(',')];
+  const line = (r, tot) => [...dims.map((d, i) => tot ? (i ? '' : 'Total') : d.get(r)), ...cols.map(c => { const v = c.get(r); return v === null ? '' : +v.toFixed(6); })].map(q).join(',');
+  rows.forEach(r => lines.push(line(r)));
+  if (def.total) lines.push(line(def.total, true));
+  const a = el('a', {href: URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], {type:'text/csv'})), download:`business_performance_${S.page}_${def.id}.csv`});
+  document.body.append(a); a.click(); a.remove();
+}
+
+/* ---------------- charts ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+const tip = $('#tip');
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = 'block'; const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.min(e.clientX + 14, innerWidth - w - 6) + 'px'; tip.style.top = Math.max(6, Math.min(e.clientY + 14, innerHeight - h - 6)) + 'px'; }
+const hideTip = () => tip.style.display = 'none';
+function sv(t, a, txt) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt !== undefined) e.textContent = txt; return e; }
+function svgIn(host, h) { host.innerHTML = ''; const w = Math.max(280, host.clientWidth); const s = sv('svg', {viewBox:`0 0 ${w} ${h}`, height:h, role:'img'}); host.append(s); return [s, w]; }
+function niceTicks(lo, hi, n = 4) { if (lo === hi) { hi = lo + 1; } const raw = (hi - lo) / n, mag = 10 ** Math.floor(Math.log10(raw)), step = [1,2,2.5,5,10].map(m => m * mag).find(s => s >= raw); const out = []; for (let v = Math.floor(lo / step) * step; v < hi + step * .999; v += step) out.push(+v.toPrecision(12)); return out; }
+const dayLabel = iso => { if (!iso) return '(no match)'; const d = new Date(iso + 'T00:00:00'); return d.toLocaleDateString('en-US', {month:'short'}) + ' ' + d.getDate() + ' ' + d.toLocaleDateString('en-US', {weekday:'short'}); };
+
+function dailyChart(rows) {
+  const host = $('#chDaily'), [s, w] = svgIn(host, 270), L = 62, R = 12, T = 8, B = 28, H = 270;
+  const other = S.page === 'ly' ? 'Last Year' : 'Last Month';
+  $('#leg1').innerHTML = `<span><i style="background:var(--s1)"></i>Sale This</span><span><i style="background:var(--s2)"></i>Sale ${other}</span>`;
+  if (!rows.length) return;
+  const vals = rows.flatMap(r => [r.m.t.sale, r.m.o.sale]).filter(v => v !== null);
+  const ticks = niceTicks(Math.min(0, ...vals), Math.max(1, ...vals)), lo = ticks[0], hi = ticks.at(-1);
+  const x = i => L + (rows.length === 1 ? (w - L - R) / 2 : i * (w - L - R) / (rows.length - 1)), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  for (const t of ticks) { s.append(sv('line', {x1:L, x2:w - R, y1:y(t), y2:y(t), class:'gridl'}), sv('text', {x:L - 6, y:y(t) + 4, 'text-anchor':'end'}, short(t))); }
+  const every = Math.ceil(rows.length / Math.max(1, Math.floor((w - L) / 52)));
+  rows.forEach((r, i) => { if (i % every === 0) s.append(sv('text', {x:x(i), y:H - 8, 'text-anchor':'middle'}, M.days[r.day][0].slice(8) + ' ' + dayLabel(M.days[r.day][0]).split(' ')[2])); });
+  for (const [key, color] of [['o','var(--s2)'], ['t','var(--s1)']]) {
+    let d = '', area = '', run = [];
+    const flush = () => { if (!run.length) return; const line = run.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(''); d += line; area += line + `L${run.at(-1)[0]} ${y(0)}L${run[0][0]} ${y(0)}Z`; run = []; };
+    rows.forEach((r, i) => { const v = r.m[key].sale; if (v === null) flush(); else run.push([x(i), y(v)]); }); flush();
+    s.append(sv('path', {d:area, fill:color, opacity:.12}), sv('path', {d, fill:'none', stroke:color, 'stroke-width':2, 'stroke-linejoin':'round'}));
+    if (rows.length < 3) rows.forEach((r, i) => { if (r.m[key].sale !== null) s.append(sv('circle', {cx:x(i), cy:y(r.m[key].sale), r:4, fill:color})); });
+  }
+  const cross = sv('line', {y1:T, y2:H - B, class:'zero', visibility:'hidden'}); s.append(cross);
+  const hit = sv('rect', {x:L - 6, y:T, width:w - L - R + 12, height:H - T - B, fill:'transparent'});
+  hit.onmousemove = e => { const bx = s.getBoundingClientRect(), px = (e.clientX - bx.left) * w / bx.width; const i = Math.max(0, Math.min(rows.length - 1, Math.round((px - L) / ((w - L - R) / Math.max(1, rows.length - 1))))); const r = rows[i]; cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
+    showTip(e, `<b>${dayLabel(M.days[r.day][0])}</b>This: ${num(r.m.t.sale) || '–'}<br>${other} (${dayLabel(M.days[r.day][OTHER()])}): ${num(r.m.o.sale) || '–'}<br><span class="${cls(r.m.c.sale_diff)}">Diff: ${signed(r.m.c.sale_diff, num)} (${signed(r.m.c.sale_gr, v => pct(v,1))})</span>`); };
+  hit.onmouseleave = () => { hideTip(); cross.setAttribute('visibility', 'hidden'); };
+  s.append(hit);
+}
+const METS = [['sale','Sales'], ['ff','Footfall'], ['bs','Basket'], ['adj','Adj GPV']];
+function seg(id, opts, cur, set) { const h = $('#' + id); h.innerHTML = ''; for (const [v, t] of opts) h.append(el('button', {class: v === cur ? 'on' : '', onclick:() => set(v)}, t)); }
+function gapChart(rows) {
+  seg('gapSeg', METS, S.gapMet, v => { S.gapMet = v; gapChart(rows); });
+  const host = $('#chGap'), [s, w] = svgIn(host, 250), L = 62, R = 6, T = 8, B = 28, H = 250, k = S.gapMet;
+  const days = rows.filter(r => r.day < M.lastDay && r.m.c[k + '_diff'] !== null && r.m.o[k] !== null);
+  if (!days.length) { $('#gapStat').textContent = 'No comparable days for these filters.'; return; }
+  const vals = days.map(r => r.m.c[k + '_diff']), nbad = vals.filter(v => v < 0).length;
+  const worst = days.reduce((a, b) => a.m.c[k+'_diff'] < b.m.c[k+'_diff'] ? a : b);
+  $('#gapStat').textContent = `${nbad} of ${days.length} days are short.` + (nbad ? ` Worst: ${dayLabel(M.days[worst.day][0])} (${num(worst.m.c[k+'_diff'])}).` : '');
+  const ticks = niceTicks(Math.min(0, ...vals), Math.max(0, ...vals)), lo = ticks[0], hi = ticks.at(-1);
+  const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo)), step = (w - L - R) / days.length, bw = Math.max(2, Math.min(24, step - 2));
+  for (const t of ticks) s.append(sv('line', {x1:L, x2:w - R, y1:y(t), y2:y(t), class:t === 0 ? 'zero' : 'gridl'}), sv('text', {x:L - 6, y:y(t) + 4, 'text-anchor':'end'}, short(t)));
+  const every = Math.ceil(days.length / Math.max(1, Math.floor((w - L) / 28)));
+  days.forEach((r, i) => {
+    const v = r.m.c[k+'_diff'], cx = L + step * i + step / 2, top = y(Math.max(0, v)), h = Math.max(1, Math.abs(y(v) - y(0))), rad = Math.min(4, bw / 2, h);
+    const x0 = cx - bw / 2, x1 = cx + bw / 2, base = y(0), end = y(v), dir = v >= 0 ? 1 : -1;
+    s.append(sv('path', {d:`M${x0} ${base}V${end + dir * rad}Q${x0} ${end} ${x0 + rad} ${end}H${x1 - rad}Q${x1} ${end} ${x1} ${end + dir * rad}V${base}Z`, fill: v < 0 ? 'var(--neg)' : 'var(--pos)'}));
+    if (i % every === 0) s.append(sv('text', {x:cx, y:H - 8, 'text-anchor':'middle'}, String(+M.days[r.day][0].slice(8))));
+    const hit = sv('rect', {x:L + step * i, y:T, width:step, height:H - T - B, fill:'transparent'});
+    hit.onmousemove = e => showTip(e, `<b>${dayLabel(M.days[r.day][0])}</b>vs ${dayLabel(M.days[r.day][OTHER()])}<br><span class="${cls(v)}">${signed(v, num)} (${signed(r.m.c[k+'_gr'], x => pct(x,1))})</span>`);
+    hit.onmouseleave = hideTip; s.append(hit);
+  });
+}
+/* horizontal diverging bars: items = [{name, v, tip}] */
+function hbars(host, items, labelW) {
+  const rowH = 26, [s, w] = svgIn(host, items.length * rowH + 4);
+  const LW = Math.min(labelW, w * .42), VW = 92, lo = Math.min(0, ...items.map(i => i.v)), hi = Math.max(0, ...items.map(i => i.v));
+  const span = (hi - lo) || 1, x = v => LW + (w - LW - VW) * (v - lo) / span + (lo < 0 ? 0 : 0);
+  const zx = x(0);
+  items.forEach((it, i) => {
+    const yy = i * rowH + 4, h = 17, len = Math.abs(x(it.v) - zx), r = Math.min(4, len, h / 2), end = x(it.v), d = it.v >= 0 ? 1 : -1;
+    const name = sv('text', {x:0, y:yy + 13, class:'lab'}, it.name.length > LW / 6.4 ? it.name.slice(0, Math.floor(LW / 6.4) - 1) + '…' : it.name); s.append(name);
+    if (len > 0) s.append(sv('path', {d:`M${zx} ${yy}H${end - d * r}Q${end} ${yy} ${end} ${yy + r}V${yy + h - r}Q${end} ${yy + h} ${end - d * r} ${yy + h}H${zx}Z`, fill: it.v < 0 ? 'var(--neg)' : 'var(--pos)'}));
+    s.append(sv('text', {x:w, y:yy + 13, 'text-anchor':'end', class:'lab'}, signed(Math.round(it.v), short)));
+    const hit = sv('rect', {x:0, y:yy - 4, width:w, height:rowH, fill:'transparent'}); hit.onmousemove = e => showTip(e, it.tip); hit.onmouseleave = hideTip; s.append(hit);
+  });
+  s.append(sv('line', {x1:zx, x2:zx, y1:0, y2:items.length * rowH + 4, class:'zero'}));
+}
+function driverCharts(m) {
+  const t = m.t, o = m.o;
+  const bar = (name, v, how) => ({name, v, tip:`<b>${name}</b>${signed(v, num)}<br>${how}`});
+  if (t.sale !== null && o.sale !== null && t.ff && o.ff) {
+    const ff = (t.ff - o.ff) * o.bs, bs = (t.bs - o.bs) * t.ff;
+    hbars($('#chDrv1'), [bar('Footfall effect', ff, `(${num(t.ff)} − ${num(o.ff)}) × old basket ${num(o.bs)}`), bar('Basket size effect', bs, `(${dec2(t.bs)} − ${dec2(o.bs)}) × new footfall ${num(t.ff)}`), bar('Net sales change', t.sale - o.sale, 'This − comparison')], 130);
+  } else $('#chDrv1').textContent = 'Not enough data to compare.';
+  if (t.gp !== null && o.gp !== null && t.sale !== null && o.sale !== null) {
+    const vol = (t.sale - o.sale) * o.gp, mar = (t.gp - o.gp) * t.sale, va = (t.va || 0) - (o.va || 0);
+    hbars($('#chDrv2'), [bar('Sales volume effect', vol, `sales change × old GP% ${pct(o.gp,2)}`), bar('GP% effect', mar, `(${pct(t.gp,2)} − ${pct(o.gp,2)}) × new sales`), bar('Value adjust change', va, 'This − comparison'), bar('Adj GPV change', t.adj - o.adj, 'Sum of the three above')], 130);
+  } else $('#chDrv2').textContent = 'Not enough data to compare.';
+}
+async function shortfallChart(token, outletRows) {
+  seg('sfDim', [['outlet','Outlet'], ['cat','Category'], ['head','Head'], ['crp','CRP'], ['div','Division']], S.sfDim, v => { S.sfDim = v; shortfallChart(renderToken, lastOutletRows).catch(fail); });
+  seg('sfMet', METS.filter(m => m[0] !== 'bs'), S.sfMet, v => { S.sfMet = v; shortfallChart(renderToken, lastOutletRows).catch(fail); });
+  const k = S.sfMet; let items = [], note = '';
+  if (S.sfDim === 'outlet') {
+    items = outletRows.map(r => ({name: M.outlets[r.o][1] || M.outlets[r.o][0], m: r.m}));
+  } else if (S.sfDim === 'cat') {
+    items = await categoryRows();
+  } else {
+    const idx = {div:0, head:1, crp:2}[S.sfDim];
+    items = await Promise.all(members([idx]).map(async ([v]) => {
+      const key = S.sfDim === 'div' ? kid(v) : S.sfDim === 'head' ? kid(S.div, v) : kid(S.div, S.head, v);
+      const rec = await total(key); return hasAny(rec) ? {name: label(S.sfDim, v), m: calc(rec)} : null;
+    }));
+    items = items.filter(Boolean);
+  }
+  if (token !== renderToken) return;
+  const comp = items.filter(i => i.m.c[k+'_diff'] !== null);
+  const short_ = comp.filter(i => i.m.c[k+'_diff'] < 0).sort((a, b) => a.m.c[k+'_diff'] - b.m.c[k+'_diff']);
+  const lost = short_.reduce((a, i) => a + i.m.c[k+'_diff'], 0);
+  note = `${short_.length} of ${comp.length} are below the comparison` + (short_.length ? `; together they are short by ${num(-lost)}. Top ${Math.min(12, short_.length)}:` : '.');
+  $('#sfStat').textContent = note;
+  if (!short_.length) { $('#chShort').innerHTML = ''; return; }
+  hbars($('#chShort'), short_.slice(0, 12).map(i => ({name:i.name, v:i.m.c[k+'_diff'], tip:`<b>${esc(i.name)}</b>This: ${num(i.m.t[k])}<br>Comparison: ${num(i.m.o[k])}<br><span class="down">${num(i.m.c[k+'_diff'])} (${pct(i.m.c[k+'_gr'],1)})</span>`})), 260);
+}
+
+/* ---------------- render ---------------- */
+let renderToken = 0, lastOutletRows = [], lastDayRows = [], lastTotal = null;
+function fail(e) { console.error(e); $('#error').innerHTML = `<div class="err">Could not load data: ${esc(e.message)}. Open the page with open_dashboard.bat (not by double-clicking index.html). If it still fails, send a screenshot.</div>`; }
+const PANELS = [['tDay'], ['tDiv'], ['tDivHead'], ['tHead'], ['tCat'], ['tCrp'], ['tOut']];
+async function render() {
+  const token = ++renderToken, ly = S.page === 'ly';
+  const other = ly ? 'Last Year' : 'Last Month';
+  const sp = ly ? 'SPLY' : 'SPLM', yr = i => (M.days[0][i] || '').slice(0, 4);
+  const [tot, dayMap] = await Promise.all([total(kid()), query(kid(), 'day')]);
+  if (token !== renderToken) return;
+  const m = calc(tot); lastTotal = m;
+  /* header cards + KPI tiles */
+  const hc = (l, v, g, gt) => `<div class="hc"><div class="l">${l}</div><div class="v">${v}</div><div class="g ${cls(g)}">${gt}</div></div>`;
+  $('#headcards').innerHTML = hc('Sale Value', num(m.t.sale) || '–', m.c.sale_gr, 'GRT ' + (pct(m.c.sale_gr, 0) || '–'))
+    + hc('GPV', num(m.t.gpv) || '–', m.c.gpv_gr, 'GRT ' + (pct(m.c.gpv_gr, 0) || '–'))
+    + hc('GP%', pct(m.t.gp, 1) || '–', m.c.gp_diff, 'Diff ' + (pct(m.c.gp_diff, 1) || '–'))
+    + hc('Adj. GP%', pct(m.t.adjgp, 1) || '–', m.c.adjgp_diff, 'Diff ' + (pct(m.c.adjgp_diff, 1) || '–'));
+  const tile = (l, k, f, df, grd) => { const d = m.c[k+'_diff'], g = grd === null ? null : m.c[k+'_gr']; return `<div class="kpi ${d !== null && d < 0 ? 'bad' : ''}"><div class="l">${l}</div><div class="v">${f(m.t[k]) || '–'}</div><div class="${cls(d)}">${signed(d, df)}${grd === null ? '' : ` (${signed(g, v => pct(v, grd))})`}</div><div class="s">${other}: ${f(m.o[k]) || '–'}</div></div>`; };
+  const p1 = v => pct(v, 1);
+  $('#kpis').innerHTML = tile('Sales (NSI)','sale',num,num,1) + tile('Footfall (invoices)','ff',num,num,1) + tile('Basket Size','bs',num,dec2,1) + tile('GPV','gpv',num,num,1) + tile('GP%','gp',p1,p1,null) + tile('Value Adjust','va',num,num,1) + tile('Adj GPV','adj',num,num,1) + tile('Adj GP%','adjgp',p1,p1,null);
+  /* day rows */
+  const dayRows = [];
+  for (let d = S.from; d <= S.to; d++) { const rec = dayMap.get(d); if (rec && hasAny(rec)) dayRows.push({day:d, m:calc(rec)}); }
+  lastDayRows = dayRows;
+  dailyChart(dayRows); gapChart(dayRows); driverCharts(m);
+  const totalRow = {m};
+  buildTable({id:'tDay', title:`Day Wise ${sp}`, rows:dayRows, total:totalRow, dims:[
+    {h:'Day Label ' + yr(0), k:'d1', fz:true, get:r => dayLabel(M.days[r.day][0])}, {h:ly ? 'Day Label ' + yr(1) : 'Day Label ' + yr(0) + ' LM', k:'d2', fz:true, get:r => dayLabel(M.days[r.day][OTHER()])}]});
+
+  const breakdown = async (list, keyOf, names) => (await Promise.all(list.map(async mem => { const rec = await total(keyOf(mem)); return hasAny(rec) ? {...names(mem), m:calc(rec)} : null; }))).filter(Boolean);
+  const bySale = rows => rows.sort((a, b) => (b.m.t.sale ?? -Infinity) - (a.m.t.sale ?? -Infinity));
+  const dim = (h, k, p) => ({h, k, fz:true, get:r => r[p]});
+  const show = (id, title, rows, dims, extra = {}) => { if (token === renderToken) buildTable({id, title, rows:bySale(rows), total:totalRow, dims, ...extra}); };
+  show('tDiv', `Division Wise ${sp}`, await breakdown(members([0]), ([d]) => kid(d), ([d]) => ({division:label('div', d)})), [dim('Division','div','division')]);
+  show('tDivHead', `Division-Head Wise ${sp}`, await breakdown(members([0, 1]), ([d, h]) => kid(d, h), ([d, h]) => ({division:label('div', d), head:label('head', h)})), [dim('Division','div','division'), dim('Head','head','head')]);
+  show('tHead', `Head Wise ${sp}`, await breakdown(members([1]), ([h]) => kid(S.div, h), ([h]) => ({head:label('head', h)})), [dim('Head','head','head')]);
+  show('tCat', `Category Wise ${sp}`, await categoryRows(), [dim('Category','cat','name')], {limit:100});
+  show('tCrp', ly ? 'CRP Wise SPLY' : 'Category Representatives Wise SPLM', await breakdown(members([2]), ([c]) => kid(S.div, S.head, c), ([c]) => ({crp:label('crp', c)})), [dim('CRP','crp','crp')]);
+
+  const outMap = await query(kid(), 'outlet');
+  if (token !== renderToken) return;
+  const oRows = [...outMap].filter(([, rec]) => hasAny(rec)).map(([o, rec]) => ({o, m:calc(rec)}));
+  const O = (h, k, i) => ({h, k, get:r => M.outlets[r.o][i]});
+  show('tOut', `Outlet Wise ${sp}`, oRows, [{h:'Outlet', k:'ocode', fz:true, get:r => M.outlets[r.o][0], html:r => `<span class="code">${esc(M.outlets[r.o][0])}</span><span class="name" title="${esc(M.outlets[r.o][1])}">${esc(M.outlets[r.o][1])}</span>`}, O('Zonal Head','zonal',3), O('Leader','leader',2)],
+    {limit:100, csvDims:[O('Outlet Code','ocode',0), O('Outlet Name','oname',1), O('Zonal Head','zonal',3), O('Leader','leader',2)]});
+  lastOutletRows = oRows;
+  await shortfallChart(token, lastOutletRows);
+  footnotes();
+  document.body.dataset.ready = String(token);
+}
+function footnotes() {
+  const lines = [];
+  const beyond = S.to >= M.lastDay;
+  if (beyond) lines.push(`Your date range goes past ${dayLabel(M.days[M.lastDay - 1][0])}, the last day with sales: later days add comparison sales but nothing for this month.`);
+  $('#foot').innerHTML = lines.map(esc).join('<br>');
+}
+let timer = null;
+function refresh() { $('#error').innerHTML = ''; clearTimeout(timer); timer = setTimeout(() => render().catch(fail), 60); }
+
+/* ---------------- filters ---------------- */
+function options(sel, list, cur) { sel.innerHTML = ''; for (const [v, t] of list) sel.append(el('option', {value:v}, t)); sel.value = cur; }
+const upper = a => a.map(x => x.toUpperCase());
+function fillFilters() {
+  const days = M.days.map((d, i) => [i, dayLabel(d[0])]);
+  options($('#from'), days, S.from); options($('#to'), days, S.to);
+  const uniq = (col, f) => [...new Set(M.tuples.filter(f).map(t => t[col]))];
+  const byName = dim => (a, b) => label(dim, a).localeCompare(label(dim, b));
+  const heads = upper(M.headOptions), divs = upper(M.divisionOptions);
+  const allowedDiv = i => divs.includes(M.values.div[i].toUpperCase());
+  const hl = uniq(1, t => (S.div < 0 || t[0] === S.div) && heads.includes(M.values.head[t[1]].toUpperCase())).sort(byName('head'));
+  options($('#fhead'), [[-1,'All'], ...hl.map(i => [i, label('head', i)])], S.head);
+  const dl = uniq(0, t => (S.head < 0 || t[1] === S.head) && allowedDiv(t[0])).sort(byName('div'));
+  options($('#fdiv'), [[-1,'All'], ...dl.map(i => [i, label('div', i)])], S.div);
+  const cl = uniq(3, t => t[3] > 0 && allowedDiv(t[0]) && (S.div < 0 || t[0] === S.div) && (S.head < 0 || t[1] === S.head)).sort(byName('cat3'));
+  const dlc = $('#catlist'); dlc.innerHTML = ''; M.catMap = new Map();
+  for (const i of cl) { dlc.append(el('option', {value:label('cat3', i)})); M.catMap.set(label('cat3', i).toUpperCase(), i); }
+  $('#fcat').value = S.cat < 0 ? '' : label('cat3', S.cat);
+  const c = ownCol(), vals = j => [...new Set(M.outlets.map(r => r[j]).filter(Boolean))].sort();
+  options($('#fown'), [['','All'], ...vals(c).map(v => [v, v])], S.own);
+  options($('#fnew'), [['','All'], ...vals(c + 1).map(v => [v, v])], S.neu);
+  outButton();
+}
+function outButton() { const n = S.outlets.size; $('#outbtn').textContent = n === 0 ? 'All' : n <= 3 ? [...S.outlets].map(o => M.outlets[o][0]).join(', ') : n + ' outlets'; }
+function shownOutlets() {
+  const terms = $('#outsearch').value.toUpperCase().split(/[,;\s]+/).filter(Boolean), raw = $('#outsearch').value.trim().toUpperCase();
+  return [...M.hasData].filter(o => { if (!raw) return true; const txt = (M.outlets[o][0] + ' ' + M.outlets[o][1]).toUpperCase(); return txt.includes(raw) || terms.some(t => txt.includes(t) && (terms.length > 1)); })
+    .sort((a, b) => M.outlets[a][0].localeCompare(M.outlets[b][0]));
+}
+function outList() {
+  const h = $('#outlist'); h.innerHTML = '';
+  const list = shownOutlets(); list.sort((a, b) => S.outlets.has(b) - S.outlets.has(a));
+  for (const o of list.slice(0, 300)) { const cb = el('input', {type:'checkbox'}); cb.checked = S.outlets.has(o); cb.onchange = () => { cb.checked ? S.outlets.add(o) : S.outlets.delete(o); outButton(); refresh(); }; h.append(el('label', {}, cb, `${M.outlets[o][0]} — ${M.outlets[o][1]}`)); }
+  if (list.length > 300) h.append(el('div', {class:'stat'}, `${list.length - 300} more: type to narrow.`));
+}
+function bind() {
+  document.querySelectorAll('[data-page]').forEach(b => b.onclick = () => { S.page = b.dataset.page; document.querySelectorAll('[data-page]').forEach(x => x.classList.toggle('on', x === b)); S.own = ''; S.neu = ''; for (const k in tableState) delete tableState[k]; fillFilters(); refresh(); });
+  $('#from').onchange = e => { S.from = +e.target.value; if (S.to < S.from) S.to = S.from; fillFilters(); refresh(); };
+  $('#to').onchange = e => { S.to = +e.target.value; if (S.from > S.to) S.from = S.to; fillFilters(); refresh(); };
+  $('#fhead').onchange = e => { S.head = +e.target.value; S.cat = -1; fillFilters(); refresh(); };
+  $('#fdiv').onchange = e => { S.div = +e.target.value; S.cat = -1; fillFilters(); refresh(); };
+  $('#fcat').onchange = e => { const v = e.target.value.trim().toUpperCase(); const i = M.catMap.get(v); S.cat = i === undefined ? -1 : i; e.target.value = S.cat < 0 ? '' : label('cat3', S.cat); refresh(); };
+  $('#fown').onchange = e => { S.own = e.target.value; refresh(); };
+  $('#fnew').onchange = e => { S.neu = e.target.value; refresh(); };
+  $('#outbtn').onclick = e => { e.stopPropagation(); $('#outpop').classList.toggle('open'); outList(); $('#outsearch').focus(); };
+  $('#outpop').onclick = e => e.stopPropagation();
+  document.addEventListener('click', () => $('#outpop').classList.remove('open'));
+  $('#outsearch').oninput = outList;
+  $('#outall').onclick = () => { shownOutlets().forEach(o => S.outlets.add(o)); outButton(); outList(); refresh(); };
+  $('#outclear').onclick = () => { S.outlets.clear(); outButton(); outList(); refresh(); };
+  $('#outdone').onclick = () => $('#outpop').classList.remove('open');
+  $('#reset').onclick = () => { Object.assign(S, {from:0, to:M.lastDay - 1, div:-1, head:-1, cat:-1, own:'', neu:''}); S.outlets.clear(); $('#outsearch').value = ''; fillFilters(); refresh(); };
+  for (const [k, name] of GROUPS) { const b = el('button', {class:'on'}, name); b.onclick = () => { S.hidden.has(k) ? S.hidden.delete(k) : S.hidden.add(k); b.classList.toggle('on', !S.hidden.has(k)); refresh(); }; $('#chips').append(b); }
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(refresh, 250); });
+}
+function setTheme(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem('bp-theme', t); } catch (e) {} }
+(function () { let t = null; try { t = localStorage.getItem('bp-theme'); } catch (e) {} setTheme(t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')); })();
+if (/\/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\d{4}\/(index\.html)?$/.test(location.pathname)) { $('#allmonths').hidden = false; $('#allmonths').onclick = () => { location.href = '../'; }; }   // published month page
+$('#theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+
+(async function init() {
+  if (typeof DecompressionStream === 'undefined') throw new Error('This browser is too old. Use a current Chrome or Edge');
+  M = await getJSON('data/meta.json.gz', Date.now());
+  M.hasData = new Set(M.outlets_with_data);
+  SUM = await getJSON('data/summary.json.gz', M.stamp); SUM.per = SUM.per || []; SUM.idx = indexByKey(SUM);
+  S.to = Math.max(0, M.lastDay - 1);
+  $('#sub').textContent = `${M.range || M.month}  •  compared with ${M.periods.ly} and ${M.periods.lm}  •  updated ${M.built}`;
+  $('#demo').style.display = M.demo ? 'block' : 'none';
+  const dt = p => `${M.periods[p]}: sales to ${M.dataTo[p].sales || 'none'}, SAP (GP) to ${M.dataTo[p].sap || 'none'}`;
+  $('#notes').innerHTML = `<details><summary>Data coverage${M.warnings.length ? ` — ${M.warnings.length} warning(s), click to read` : ''}</summary>${['ty','ly','lm'].map(p => esc(dt(p))).join('<br>')}${M.warnings.map(w => '<br>⚠ ' + esc(w)).join('')}</details>`;
+  const host = $('#tables'); for (const [id] of PANELS) host.append(el('div', {class:'panel', id}));
+  bind(); fillFilters(); await render();
+})().catch(fail);
+</script>
+</body>
+</html>

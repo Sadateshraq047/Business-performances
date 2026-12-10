@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business Performance</title>
+<style>
+:root{--bg:#eef2fb;--card:#fff;--ink:#141a2e;--mut:#59627a}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1424;--card:#1a2136;--ink:#e8ecf7;--mut:#9aa4c0}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 16px}
+h1{margin:0 0 4px}p{margin:0 0 20px;color:var(--mut)}
+a{display:block;background:var(--card);color:inherit;text-decoration:none;border-left:4px solid #2e5fd0;border-radius:10px;padding:14px 16px;margin-bottom:10px}
+a b{display:block;font-size:18px}a span{color:var(--mut);font-size:13px}
+</style></head><body><main>
+<h1>Business Performance</h1><p>Choose a month</p>
+<div id="list"><a href="Dec2026/"><b>December 2026</b><span>1 - 9 December 2026 &middot; updated 10 Dec 2026 10:33</span></a><a href="Nov2026/"><b>November 2026</b><span>1 - 30 November 2026 &middot; updated 03 Dec 2026 18:43</span></a></div>
+</main>
+<script>
+(function () {
+  var NAMES = {Jan:'January',Feb:'February',Mar:'March',Apr:'April',May:'May',Jun:'June',Jul:'July',Aug:'August',Sep:'September',Oct:'October',Nov:'November',Dec:'December'};
+  var KEYS = Object.keys(NAMES);
+  function order(f) { return +f.slice(3) * 12 + KEYS.indexOf(f.slice(0, 3)); }
+  function load() {
+    fetch('months.json?t=' + Date.now(), {cache: 'no-store'}).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+      if (!m || !Object.keys(m).length) return;
+      var list = document.getElementById('list');
+      list.textContent = '';
+      Object.keys(m).sort(function (a, b) { return order(b) - order(a); }).forEach(function (f) {
+        var a = document.createElement('a'), b = document.createElement('b'), s = document.createElement('span');
+        a.href = f + '/';
+        b.textContent = NAMES[f.slice(0, 3)] + ' ' + f.slice(3);
+        s.textContent = m[f].label + ' \u00b7 updated ' + m[f].built;
+        a.appendChild(b); a.appendChild(s); list.appendChild(a);
+      });
+    }).catch(function () {});
+  }
+  load();
+  window.addEventListener('pageshow', function (e) { if (e.persisted) load(); });
+})();
+</script>
+</body></html>
